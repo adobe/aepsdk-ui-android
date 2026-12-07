@@ -64,9 +64,14 @@
     <dimen name="standard_title_bottom_margin">4dp</dimen>
     <dimen name="ajo_content_margin_horizontal">16dp</dimen>
     <dimen name="ajo_image_margin_top">12dp</dimen>
+    <!-- height of the image shown in the collapsed state when the notification has no text -->
+    <dimen name="ajo_collapsed_image_height">64dp</dimen>
     <dimen name="ajo_image_corner_radius">12dp</dimen>
     <dimen name="ajo_expanded_image_max_height">256dp</dimen>
     <dimen name="ajo_large_icon_size">48dp</dimen>
+    <!-- room reserved at the end of the title row for the optional timer -->
+    <dimen name="ajo_timer_reserved_width">64dp</dimen>
+    <dimen name="ajo_timer_icon_gap">8dp</dimen>
     <dimen name="ajo_center_crop_image_height">190dp</dimen>
     <dimen name="ajo_large_icon_corner_radius">8dp</dimen>
 </resources>

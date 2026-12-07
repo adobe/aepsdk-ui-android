@@ -15,6 +15,7 @@ import androidx.annotation.VisibleForTesting
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.AJOTemplatePropertyKeys
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.LOG_TAG
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.PushPayloadKeys
+import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.AJOTimerConfig
 import com.adobe.marketing.mobile.notificationbuilder.internal.util.NotificationData
 import com.adobe.marketing.mobile.services.Log
 import org.json.JSONArray
@@ -46,6 +47,9 @@ internal class AJOBigTextPushTemplate(data: NotificationData) : AEPPushTemplate(
     // Optional, large side icon url sourced from the blob adb_large_icon key.
     internal val largeIconUrl: String?
 
+    // Optional timer add-on parsed from the adb_timer blob key, null when no timer is configured
+    internal val timer: AJOTimerConfig?
+
     // Optional, action buttons for the notification as a raw string
     internal val actionButtonsString: String?
 
@@ -63,6 +67,8 @@ internal class AJOBigTextPushTemplate(data: NotificationData) : AEPPushTemplate(
 
         largeIconUrl = props?.optString(AJOTemplatePropertyKeys.LARGE_ICON)
             ?.takeIf { it.isNotEmpty() }
+
+        timer = AJOTimerConfig.from(props)
 
         actionButtonsString = data.getString(PushPayloadKeys.ACTION_BUTTONS)
         actionButtonsList = getActionButtonsFromString(actionButtonsString)

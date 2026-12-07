@@ -156,6 +156,10 @@ internal sealed class AEPPushTemplate(val data: NotificationData) {
             // Title and body are not required for MultiIconPushTemplate
             title = ""
             body = ""
+        } else if (templateType == PushTemplateType.AJO_BASIC || templateType == PushTemplateType.AJO_BIG_TEXT) {
+            // Text is optional for the AJO templates so an image can carry the notification alone
+            title = data.getString(PushPayloadKeys.TITLE) ?: ""
+            body = data.getString(PushPayloadKeys.BODY) ?: ""
         } else {
             title = data.getRequiredString(PushPayloadKeys.TITLE)
             body = data.getRequiredString(PushPayloadKeys.BODY)

@@ -351,12 +351,30 @@ class NotificationBuilderPluginTest {
     }
 
     @Test
-    fun `missing required title or body returns null`() {
+    fun `title and body are optional individually`() {
         listOf(PushPayloadKeys.TITLE, PushPayloadKeys.BODY).forEach { key ->
             listOf(PushTemplateType.AJO_BASIC, PushTemplateType.AJO_BIG_TEXT).forEach { type ->
-                assertNull("$type without $key", build(ajoPayload(type, key to null)))
+                assertNotNull("$type without $key", build(ajoPayload(type, key to null)))
             }
         }
+    }
+
+    @Test
+    fun `no title, no body and nothing else to show returns null`() {
+        // the Big Text payload has no icon once the template properties are cleared
+        assertNull(
+            build(ajoPayload(PushTemplateType.AJO_BASIC, PushPayloadKeys.TITLE to null, PushPayloadKeys.BODY to null))
+        )
+        assertNull(
+            build(
+                ajoPayload(
+                    PushTemplateType.AJO_BIG_TEXT,
+                    PushPayloadKeys.TITLE to null,
+                    PushPayloadKeys.BODY to null,
+                    PushPayloadKeys.AJO_TEMPLATE_PROPERTIES to "{}"
+                )
+            )
+        )
     }
 
     @Test

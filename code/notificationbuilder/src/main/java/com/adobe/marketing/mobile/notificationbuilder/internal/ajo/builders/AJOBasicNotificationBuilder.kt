@@ -22,6 +22,7 @@ import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.AJOTemplatePropertyKeys
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.LOG_TAG
 import com.adobe.marketing.mobile.notificationbuilder.R
+import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.AJOTimer
 import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.NotificationChannelUtils
 import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.addAJOActionButtons
 import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.setAJONotificationClickAction
@@ -52,6 +53,20 @@ internal object AJOBasicNotificationBuilder {
         trackingProvider: IPushTemplateTrackingProvider
     ): NotificationCompat.Builder {
         Log.trace(LOG_TAG, SELF_TAG, "Building an AJO basic template push notification.")
+        val hasTitle = pushTemplate.title.isNotEmpty()
+        val hasBody = pushTemplate.body.isNotEmpty()
+        val hasImage = !pushTemplate.imageUrl.isNullOrEmpty()
+        if (!hasTitle && !hasBody && !hasImage) {
+            throw NotificationConstructionFailedException(
+                "An AJO basic notification needs at least a title, a body or an image."
+            )
+        }
+
+        val timer = pushTemplate.timer
+        if (timer != null && timer.isExpired()) {
+            // already past the end time when received: show the expired state straight away
+            return construct(context, AJOBasicPushTemplate(AJOTimer.expiredData(pushTemplate.data, timer)), trackingProvider)
+        }
         val packageName = context.packageName
         val smallLayout = RemoteViews(packageName, R.layout.ajo_push_template_collapsed)
         val expandedLayout = RemoteViews(packageName, R.layout.ajo_basic_push_template_expanded)
@@ -65,6 +80,16 @@ internal object AJOBasicNotificationBuilder {
         smallLayout.setTextViewText(R.id.notification_body, pushTemplate.body)
         expandedLayout.setTextViewText(R.id.notification_title, pushTemplate.title)
         expandedLayout.setTextViewText(R.id.notification_body_expanded, pushTemplate.body)
+
+        // text is optional: remove the views that have nothing to show
+        if (!hasTitle) {
+            smallLayout.setViewVisibility(R.id.notification_title, View.GONE)
+            expandedLayout.setViewVisibility(R.id.notification_title, View.GONE)
+        }
+        if (!hasBody) {
+            smallLayout.setViewVisibility(R.id.notification_body, View.GONE)
+            expandedLayout.setViewVisibility(R.id.notification_body_expanded, View.GONE)
+        }
 
         // the basic template has no large side icon — hide the container in both layouts
         smallLayout.setViewVisibility(R.id.large_icon_container, View.GONE)
@@ -106,6 +131,30 @@ internal object AJOBasicNotificationBuilder {
             !isFitCenter
         )
 
+        // image only: with no text the collapsed state would be empty, so show the image there too
+        if (!hasTitle && !hasBody) {
+            val (collapsedVisibleId, collapsedGoneId) =
+                if (isFitCenter) {
+                    R.id.collapsed_image_fit_center to R.id.collapsed_image_center_crop
+                } else {
+                    R.id.collapsed_image_center_crop to R.id.collapsed_image_fit_center
+                }
+            smallLayout.setViewVisibility(collapsedGoneId, View.GONE)
+            smallLayout.setViewVisibility(collapsedVisibleId, View.VISIBLE)
+            smallLayout.setScaledRemoteViewImage(
+                pushTemplate.imageUrl,
+                collapsedVisibleId,
+                imageWidthPx,
+                context.resources.getDimensionPixelSize(R.dimen.ajo_collapsed_image_height),
+                !isFitCenter
+            )
+        }
+
+        val timerActive = timer != null && AJOTimer.isSupported()
+        if (timerActive) {
+            AJOTimer.applyToLayouts(context, smallLayout, expandedLayout, timer!!, hasBody = hasBody)
+        }
+
         val builder = NotificationCompat.Builder(context, channelIdToUse)
             .setTicker(pushTemplate.ticker)
             .setNumber(pushTemplate.badgeCount)
@@ -144,6 +193,15 @@ internal object AJOBasicNotificationBuilder {
             trackingProvider,
             pushTemplate.actionButtonsList
         )
+
+        if (timerActive) {
+            val expired = construct(
+                context,
+                AJOBasicPushTemplate(AJOTimer.expiredData(pushTemplate.data, timer!!)),
+                trackingProvider
+            ).setOnlyAlertOnce(true).build()
+            AJOTimer.scheduleExpiry(context, pushTemplate.data, timer, expired)
+        }
 
         return builder
     }
