@@ -32,6 +32,13 @@ internal object PendingIntentUtils {
         scheduledIntent: Intent,
         broadcastReceiverClass: Class<out BroadcastReceiver>?,
         triggerAtSeconds: Long,
+    ) = scheduleNotificationAtMillis(context, scheduledIntent, broadcastReceiverClass, triggerAtSeconds * 1000)
+
+    internal fun scheduleNotificationAtMillis(
+        context: Context,
+        scheduledIntent: Intent,
+        broadcastReceiverClass: Class<out BroadcastReceiver>?,
+        triggerAtMillis: Long,
     ) {
         broadcastReceiverClass?.let {
             scheduledIntent.setClass(context, broadcastReceiverClass)
@@ -54,11 +61,11 @@ internal object PendingIntentUtils {
                 "Exact alarms are permitted, scheduling an exact alarm for the current notification."
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtSeconds * 1000, pendingIntent)
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
             } else {
                 alarmManager.setExact(
                     AlarmManager.RTC_WAKEUP,
-                    triggerAtSeconds * 1000,
+                    triggerAtMillis,
                     pendingIntent
                 )
             }
@@ -71,7 +78,7 @@ internal object PendingIntentUtils {
             )
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
-                triggerAtSeconds * 1000,
+                triggerAtMillis,
                 pendingIntent
             )
         }

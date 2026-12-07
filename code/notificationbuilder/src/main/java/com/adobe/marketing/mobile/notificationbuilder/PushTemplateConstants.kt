@@ -200,6 +200,7 @@ object PushTemplateConstants {
         const val RATING_ICON_CLICKED = "rating_icon_clicked"
         const val SCHEDULED_NOTIFICATION_BROADCAST = "scheduled_notification_broadcast"
         const val TIMER_EXPIRED = "timer_expired"
+        const val AJO_TIMER_EXPIRED = "ajo_timer_expired"
     }
 
     object IntentKeys {
@@ -241,6 +242,33 @@ object PushTemplateConstants {
 
         // BigText template: large side icon url.
         internal const val LARGE_ICON = "adb_large_icon"
+
+        // Optional timer add-on, valid on every AJO template. JSON object, see [TimerConfigKeys].
+        internal const val TIMER = "adb_timer"
+
+        internal object TimerConfigKeys {
+            // seconds from the moment the notification is built
+            internal const val DURATION = "duration"
+
+            // absolute unix time in seconds, takes precedence over duration
+            internal const val END_TIME = "end_time"
+
+            // hex colour of the count-down text, with or without the leading #
+            internal const val COLOR = "color"
+
+            // text size of the count-down in sp, 12 to 24. A bigger timer takes room from the title row
+            internal const val SIZE = "size"
+
+            // where the count-down sits: title (default) or body
+            internal const val POSITION = "position"
+            internal const val EXPIRED_TITLE = "expired_title"
+            internal const val EXPIRED_BODY = "expired_body"
+        }
+
+        internal object TimerPosition {
+            internal const val TITLE = "title"
+            internal const val BODY = "body"
+        }
 
         internal object ScaleType {
             internal const val CENTER_CROP = "center_crop"

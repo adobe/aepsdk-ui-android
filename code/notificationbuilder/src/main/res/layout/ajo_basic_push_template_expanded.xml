@@ -74,4 +74,26 @@
         android:layout_below="@id/notification_body_expanded"
         android:visibility="gone" />
 
+    <!-- optional timer container, shown only when adb_timer is configured -->
+    <Chronometer
+        android:id="@+id/timer_text"
+        style="@style/AjoTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- optional timer container for the body row, shown only when adb_timer.position is body -->
+    <Chronometer
+        android:id="@+id/timer_text_body"
+        style="@style/AjoTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignBaseline="@id/notification_body_expanded"
+        android:layout_alignParentEnd="true"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
 </RelativeLayout>

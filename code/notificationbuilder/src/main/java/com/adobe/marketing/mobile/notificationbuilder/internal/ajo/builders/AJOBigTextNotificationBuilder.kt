@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import com.adobe.marketing.mobile.notificationbuilder.NotificationConstructionFailedException
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.LOG_TAG
 import com.adobe.marketing.mobile.notificationbuilder.R
+import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.AJOTimer
 import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.NotificationChannelUtils
 import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.addAJOActionButtons
 import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.setAJONotificationClickAction
@@ -50,6 +51,19 @@ internal object AJOBigTextNotificationBuilder {
         trackingProvider: IPushTemplateTrackingProvider
     ): NotificationCompat.Builder {
         Log.trace(LOG_TAG, SELF_TAG, "Building an AJO big text template push notification.")
+        val hasTitle = pushTemplate.title.isNotEmpty()
+        val hasBody = pushTemplate.body.isNotEmpty()
+        if (!hasTitle && !hasBody && pushTemplate.largeIconUrl.isNullOrEmpty()) {
+            throw NotificationConstructionFailedException(
+                "An AJO big text notification needs at least a title, a body or a large icon."
+            )
+        }
+
+        val timer = pushTemplate.timer
+        if (timer != null && timer.isExpired()) {
+            // already past the end time when received: show the expired state straight away
+            return construct(context, AJOBigTextPushTemplate(AJOTimer.expiredData(pushTemplate.data, timer)), trackingProvider)
+        }
         val packageName = context.packageName
         val smallLayout = RemoteViews(packageName, R.layout.ajo_push_template_collapsed)
         val expandedLayout = RemoteViews(packageName, R.layout.ajo_bigtext_push_template_expanded)
@@ -65,6 +79,16 @@ internal object AJOBigTextNotificationBuilder {
         expandedLayout.setTextViewText(R.id.notification_title, pushTemplate.title)
         expandedLayout.setTextViewText(R.id.notification_body_expanded, pushTemplate.body)
 
+        // text is optional: remove the views that have nothing to show
+        if (!hasTitle) {
+            smallLayout.setViewVisibility(R.id.notification_title, View.GONE)
+            expandedLayout.setViewVisibility(R.id.notification_title, View.GONE)
+        }
+        if (!hasBody) {
+            smallLayout.setViewVisibility(R.id.notification_body, View.GONE)
+            expandedLayout.setViewVisibility(R.id.notification_body_expanded, View.GONE)
+        }
+
         // Render the large side icon inside the custom layout (next to the text). Always center
         // crop; hide the fit-center view. If there is no large icon (missing url or failed
         // download), hide the whole container so the text uses the full width instead of leaving
@@ -73,26 +97,31 @@ internal object AJOBigTextNotificationBuilder {
         val largeIconSizePx = context.resources.getDimensionPixelSize(R.dimen.ajo_large_icon_size)
         smallLayout.setViewVisibility(R.id.large_icon_fit_center, View.GONE)
         smallLayout.setViewVisibility(R.id.large_icon_center_crop, View.VISIBLE)
-        if (!smallLayout.setScaledRemoteViewImage(
-                pushTemplate.largeIconUrl,
-                R.id.large_icon_center_crop,
-                largeIconSizePx,
-                largeIconSizePx,
-                true
-            )
-        ) {
+        val smallIconShown = smallLayout.setScaledRemoteViewImage(
+            pushTemplate.largeIconUrl,
+            R.id.large_icon_center_crop,
+            largeIconSizePx,
+            largeIconSizePx,
+            true
+        )
+        if (!smallIconShown) {
             smallLayout.setViewVisibility(R.id.large_icon_container, View.GONE)
         }
         expandedLayout.setViewVisibility(R.id.large_icon_center_crop, View.VISIBLE)
-        if (!expandedLayout.setScaledRemoteViewImage(
-                pushTemplate.largeIconUrl,
-                R.id.large_icon_center_crop,
-                largeIconSizePx,
-                largeIconSizePx,
-                true
-            )
-        ) {
+        val expandedIconShown = expandedLayout.setScaledRemoteViewImage(
+            pushTemplate.largeIconUrl,
+            R.id.large_icon_center_crop,
+            largeIconSizePx,
+            largeIconSizePx,
+            true
+        )
+        if (!expandedIconShown) {
             expandedLayout.setViewVisibility(R.id.large_icon_container, View.GONE)
+        }
+
+        val timerActive = timer != null && AJOTimer.isSupported()
+        if (timerActive) {
+            AJOTimer.applyToLayouts(context, smallLayout, expandedLayout, timer!!, smallIconShown, expandedIconShown, pushTemplate.body.isNotEmpty())
         }
 
         val builder = NotificationCompat.Builder(context, channelIdToUse)
@@ -133,6 +162,15 @@ internal object AJOBigTextNotificationBuilder {
             trackingProvider,
             pushTemplate.actionButtonsList
         )
+
+        if (timerActive) {
+            val expired = construct(
+                context,
+                AJOBigTextPushTemplate(AJOTimer.expiredData(pushTemplate.data, timer!!)),
+                trackingProvider
+            ).setOnlyAlertOnce(true).build()
+            AJOTimer.scheduleExpiry(context, pushTemplate.data, timer, expired)
+        }
 
         return builder
     }

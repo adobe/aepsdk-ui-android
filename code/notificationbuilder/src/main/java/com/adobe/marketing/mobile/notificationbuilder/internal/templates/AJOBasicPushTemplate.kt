@@ -15,6 +15,7 @@ import androidx.annotation.VisibleForTesting
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.AJOTemplatePropertyKeys
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.LOG_TAG
 import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.PushPayloadKeys
+import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.AJOTimerConfig
 import com.adobe.marketing.mobile.notificationbuilder.internal.util.NotificationData
 import com.adobe.marketing.mobile.services.Log
 import org.json.JSONArray
@@ -53,6 +54,9 @@ internal class AJOBasicPushTemplate(data: NotificationData) : AEPPushTemplate(da
     // Scale type for the main expanded image. Defaults to CENTER_CROP.
     internal val imgScaleType: String
 
+    // Optional timer add-on parsed from the adb_timer blob key, null when no timer is configured
+    internal val timer: AJOTimerConfig?
+
     // Optional, action buttons for the notification as a raw string
     internal val actionButtonsString: String?
 
@@ -69,6 +73,8 @@ internal class AJOBasicPushTemplate(data: NotificationData) : AEPPushTemplate(da
             ?: AJOTemplatePropertyKeys.ScaleType.CENTER_CROP
 
         // Action buttons come from the flat adb_act key, same as ACC/AJO today
+        timer = AJOTimerConfig.from(props)
+
         actionButtonsString = data.getString(PushPayloadKeys.ACTION_BUTTONS)
         actionButtonsList = getActionButtonsFromString(actionButtonsString)
     }

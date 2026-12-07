@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import com.adobe.marketing.mobile.notificationbuilder.NotificationBuilder
+import com.adobe.marketing.mobile.notificationbuilder.NotificationBuilderPlugin
 import com.adobe.marketing.mobile.notificationbuilder.testapp.AppConstants.NotificationBuilderConstants
 import com.adobe.marketing.mobile.notificationbuilder.testapp.AppConstants.SharedPreferenceKeys
 import com.adobe.marketing.mobile.notificationbuilder.testapp.ui.theme.AepsdkTheme
@@ -196,13 +197,23 @@ fun RadioButtonWithLabel(selected: Boolean, onClick: () -> Unit, text: String) {
 fun triggerNotification(activity: Activity, template: Template, selectedFile: String) {
     try {
         val notificationData = FileUtil.readNotificationData(activity,template,selectedFile)
-        val builder = NotificationBuilder.constructNotificationBuilder(notificationData, NotificationTrackerActivity::class.java, NotificationBroadcastReceiver::class.java)
         with(NotificationManagerCompat.from(activity)) {
             if (ActivityCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 return
             }
             val tag = notificationData[NotificationBuilderConstants.TAG] ?: (System.currentTimeMillis() % Int.MAX_VALUE).toInt().toString()
-            notify(tag.hashCode(), builder.build())
+            if (template == Template.AJOBasic || template == Template.AJOBigText) {
+                // AJO templates are rendered through the plugin the host SDK uses; the host also adds
+                // the id it posts with, which the AJO timer reuses to swap in the expired view.
+                val notificationId = tag.hashCode()
+                val data = notificationData + ("notificationId" to notificationId.toString())
+                val notification = NotificationBuilderPlugin().buildPushTemplateNotification(data, DemoTrackingProvider)
+                    ?: throw IllegalStateException("Plugin returned no notification for ${template.displayName}")
+                notify(notificationId, notification)
+            } else {
+                val builder = NotificationBuilder.constructNotificationBuilder(notificationData, NotificationTrackerActivity::class.java, NotificationBroadcastReceiver::class.java)
+                notify(tag.hashCode(), builder.build())
+            }
         }
     } catch (e: Exception) {
         CoroutineScope(Dispatchers.Main).launch {

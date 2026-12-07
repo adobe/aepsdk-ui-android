@@ -13,6 +13,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Aepsdkandroid">
         <receiver android:name=".notificationBuilder.NotificationBroadcastReceiver" />
+        <receiver
+            android:name=".notificationBuilder.PostNotificationReceiver"
+            android:exported="true" />
 
         <activity
             android:name=".notificationBuilder.NotificationTrackerActivity"
@@ -32,6 +35,11 @@
         <activity
             android:name=".notificationBuilder.UINotificationBuilderActivity"
             android:exported="false"
+            android:theme="@style/Theme.Aepsdkandroid" />
+
+        <activity
+            android:name=".notificationBuilder.NotificationPreviewActivity"
+            android:exported="true"
             android:theme="@style/Theme.Aepsdkandroid" />
 
         <activity
