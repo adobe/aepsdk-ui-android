@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ajo_timer_small_layout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:clipChildren="false"
+    android:theme="@style/DayNightTheme">
+
+    <Chronometer
+        android:id="@+id/ajo_timer_text"
+        style="@style/AjoTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true" />
+
+    <TextView
+        android:id="@+id/notification_title"
+        style="@style/AjoTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
+        android:layout_toStartOf="@id/ajo_timer_text" />
+
+    <TextView
+        android:id="@+id/notification_body"
+        style="@style/AjoBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/notification_title"
+        android:textAlignment="viewStart"
+        android:maxLines="1"
+        android:layout_toStartOf="@id/ajo_timer_text" />
+</RelativeLayout>

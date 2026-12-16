@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ajo_timer_expanded_layout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:clipChildren="false"
+    android:theme="@style/DayNightTheme">
+
+    <Chronometer
+        android:id="@+id/ajo_timer_text"
+        style="@style/AjoTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentTop="true" />
+
+    <TextView
+        android:id="@+id/notification_title"
+        style="@style/AjoTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
+        android:layout_toStartOf="@id/ajo_timer_text" />
+
+    <TextView
+        android:id="@+id/notification_body_expanded"
+        style="@style/AjoBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/notification_title"
+        android:textAlignment="viewStart" />
+
+    <ImageView
+        android:id="@+id/ajo_timer_image"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ajo_center_crop_image_height"
+        android:layout_below="@id/notification_body_expanded"
+        android:layout_marginTop="@dimen/ajo_image_margin_top"
+        android:scaleType="fitCenter"
+        android:clipToOutline="true"
+        android:background="@drawable/ajo_image_rounded_outline"
+        android:visibility="gone" />
+</RelativeLayout>

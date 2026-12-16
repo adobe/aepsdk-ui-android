@@ -23,6 +23,9 @@ import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.LOG_
 import com.adobe.marketing.mobile.notificationbuilder.internal.PushTemplateType
 import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.builders.AJOBasicNotificationBuilder
 import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.builders.AJOBigTextNotificationBuilder
+import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.builders.AJOCarouselNotificationBuilder
+import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.builders.AJOInputBoxNotificationBuilder
+import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.builders.AJOTimerNotificationBuilder
 import com.adobe.marketing.mobile.notificationbuilder.internal.builders.AutoCarouselNotificationBuilder
 import com.adobe.marketing.mobile.notificationbuilder.internal.builders.BasicNotificationBuilder
 import com.adobe.marketing.mobile.notificationbuilder.internal.builders.InputBoxNotificationBuilder
@@ -36,6 +39,9 @@ import com.adobe.marketing.mobile.notificationbuilder.internal.builders.ZeroBeze
 import com.adobe.marketing.mobile.notificationbuilder.internal.templates.AEPPushTemplate
 import com.adobe.marketing.mobile.notificationbuilder.internal.templates.AJOBasicPushTemplate
 import com.adobe.marketing.mobile.notificationbuilder.internal.templates.AJOBigTextPushTemplate
+import com.adobe.marketing.mobile.notificationbuilder.internal.templates.AJOCarouselPushTemplate
+import com.adobe.marketing.mobile.notificationbuilder.internal.templates.AJOInputBoxPushTemplate
+import com.adobe.marketing.mobile.notificationbuilder.internal.templates.AJOTimerPushTemplate
 import com.adobe.marketing.mobile.notificationbuilder.internal.templates.AutoCarouselPushTemplate
 import com.adobe.marketing.mobile.notificationbuilder.internal.templates.BasicPushTemplate
 import com.adobe.marketing.mobile.notificationbuilder.internal.templates.CarouselPushTemplate
@@ -119,9 +125,9 @@ object NotificationBuilder {
      * Constructs a [NotificationCompat.Builder] for a push template built through the plugin, using
      * the host-supplied [trackingProvider] for all tracking [android.app.PendingIntent]s.
      *
-     * This is the provider-based entry used by [NotificationBuilderPlugin]. It currently supports the
-     * AJO templates (AJO Basic / AJO Big Text) and returns `null` for any other template type so the
-     * host can fall back to a basic notification.
+     * This is the provider-based entry used by [NotificationBuilderPlugin]. It supports the AJO
+     * templates (AJO Basic, AJO Big Text, AJO Carousel, AJO Timer and AJO Input Box) and returns
+     * `null` for any other template type so the host can fall back to a basic notification.
      *
      * @param messageData [Map] containing the data needed for the notification construction
      * @param trackingProvider the host's [IPushTemplateTrackingProvider]
@@ -153,6 +159,24 @@ object NotificationBuilder {
             PushTemplateType.AJO_BIG_TEXT -> AJOBigTextNotificationBuilder.construct(
                 context,
                 AJOBigTextPushTemplate(notificationData),
+                trackingProvider
+            )
+
+            PushTemplateType.AJO_CAROUSEL -> AJOCarouselNotificationBuilder.construct(
+                context,
+                AJOCarouselPushTemplate(notificationData),
+                trackingProvider
+            )
+
+            PushTemplateType.AJO_TIMER -> AJOTimerNotificationBuilder.construct(
+                context,
+                AJOTimerPushTemplate(notificationData),
+                trackingProvider
+            )
+
+            PushTemplateType.AJO_INPUT_BOX -> AJOInputBoxNotificationBuilder.construct(
+                context,
+                AJOInputBoxPushTemplate(notificationData),
                 trackingProvider
             )
 
@@ -294,7 +318,10 @@ object NotificationBuilder {
                 )
             }
 
-            PushTemplateType.AJO_BIG_TEXT -> {
+            PushTemplateType.AJO_BIG_TEXT,
+            PushTemplateType.AJO_CAROUSEL,
+            PushTemplateType.AJO_TIMER,
+            PushTemplateType.AJO_INPUT_BOX -> {
                 // AJO templates are host-tracked and must be built through the plugin's
                 // provider-based path ([buildTemplateNotification]). The direct-dependency public
                 // API cannot supply a tracking provider, so fall back to a legacy notification here.

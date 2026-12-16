@@ -25,6 +25,9 @@ internal enum class PushTemplateType(val value: String) {
     TIMER("timer"),
     AJO_BASIC("ajo_basic"),
     AJO_BIG_TEXT("ajo_bigtext"),
+    AJO_CAROUSEL("ajo_carousel"),
+    AJO_TIMER("ajo_timer"),
+    AJO_INPUT_BOX("ajo_input"),
     UNKNOWN("unknown");
 
     companion object {
@@ -46,6 +49,9 @@ internal enum class PushTemplateType(val value: String) {
                 "timer" -> TIMER
                 "ajo_basic" -> AJO_BASIC
                 "ajo_bigtext" -> AJO_BIG_TEXT
+                "ajo_carousel" -> AJO_CAROUSEL
+                "ajo_timer" -> AJO_TIMER
+                "ajo_input" -> AJO_INPUT_BOX
                 else -> UNKNOWN
             }
         }

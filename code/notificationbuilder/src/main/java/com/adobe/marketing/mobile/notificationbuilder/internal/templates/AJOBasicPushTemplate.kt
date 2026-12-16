@@ -39,14 +39,31 @@ internal fun parseAjoTemplateProperties(raw: String?): JSONObject? {
 }
 
 /**
+ * Returns the value for [key] as a [Long], accepting a JSON number or a numeric string, or `null`
+ * when the key is missing or not numeric.
+ */
+internal fun JSONObject.optLongOrNull(key: String): Long? {
+    if (!has(key) || isNull(key)) return null
+    return when (val value = opt(key)) {
+        is Number -> value.toLong()
+        is String -> value.trim().toLongOrNull()
+        else -> null
+    }
+}
+
+/**
  * Represents the AJO "ajo_basic" push template.
  *
  * All general fields (title, body, version, image url, icons, sound, action, etc.) are parsed by
  * [AEPPushTemplate] from the flat top-level FCM keys. The only template-specific field lives in the
  * [adb_template_properties] blob as the flat [adb_image_scale_type] key. This template has no large
  * side icon. Action buttons are read from the flat [adb_act] key.
+ *
+ * The blob can also add an optional "remind me later" button ([adb_remind_later_text] with either
+ * [adb_remind_later_time] or [adb_remind_later_duration]). The template is open so templates that
+ * share the basic layout (for example [AJOInputBoxPushTemplate]) can extend it.
  */
-internal class AJOBasicPushTemplate(data: NotificationData) : AEPPushTemplate(data) {
+internal open class AJOBasicPushTemplate(data: NotificationData) : AEPPushTemplate(data) {
 
     private val SELF_TAG = "AJOBasicPushTemplate"
 
@@ -59,10 +76,21 @@ internal class AJOBasicPushTemplate(data: NotificationData) : AEPPushTemplate(da
     // Optional, parsed list of action buttons
     internal val actionButtonsList: List<BasicPushTemplate.ActionButton>?
 
+    // Parsed adb_template_properties blob, or null when missing or malformed
+    protected val props: JSONObject? = parseAjoTemplateProperties(
+        data.getString(PushPayloadKeys.AJO_TEMPLATE_PROPERTIES)
+    )
+
+    // Optional, label of the "remind me later" button. No button is shown without it.
+    internal val remindLaterText: String?
+
+    // Optional, absolute reminder time in epoch seconds
+    internal val remindLaterTimeSeconds: Long?
+
+    // Optional, reminder delay in seconds from the tap; used when no absolute time is set
+    internal val remindLaterDurationSeconds: Long?
+
     init {
-        val props: JSONObject? = parseAjoTemplateProperties(
-            data.getString(PushPayloadKeys.AJO_TEMPLATE_PROPERTIES)
-        )
 
         imgScaleType = props?.optString(AJOTemplatePropertyKeys.IMAGE_SCALE_TYPE)
             ?.takeIf { it.isNotEmpty() }
@@ -71,6 +99,11 @@ internal class AJOBasicPushTemplate(data: NotificationData) : AEPPushTemplate(da
         // Action buttons come from the flat adb_act key, same as ACC/AJO today
         actionButtonsString = data.getString(PushPayloadKeys.ACTION_BUTTONS)
         actionButtonsList = getActionButtonsFromString(actionButtonsString)
+
+        remindLaterText = props?.optString(AJOTemplatePropertyKeys.REMIND_LATER_TEXT)
+            ?.takeIf { it.isNotEmpty() }
+        remindLaterTimeSeconds = props?.optLongOrNull(AJOTemplatePropertyKeys.REMIND_LATER_TIME)
+        remindLaterDurationSeconds = props?.optLongOrNull(AJOTemplatePropertyKeys.REMIND_LATER_DURATION)
     }
 
     @VisibleForTesting

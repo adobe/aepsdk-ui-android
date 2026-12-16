@@ -33,11 +33,13 @@ class NotificationBuilderPlugin : IUiTemplatePlugin {
     }
 
     /**
-     * Builds an AJO push-template notification (AJO Basic / AJO Big Text). Any other template type
-     * returns `null` so the host falls back to a basic notification.
+     * Builds an AJO push-template notification (AJO Basic, Big Text, Carousel, Timer or Input Box).
+     * Any other template type returns `null` so the host falls back to a basic notification.
      *
-     * The host also calls this for re-render with the template state merged into [messageData]. AJO
-     * Basic / Big Text never request a re-render, so they are only ever built for the first render.
+     * The host also calls this for re-render with the template state merged into [messageData]: a
+     * manual carousel arrow tap, a timer expiry, an input box reply or a remind-later reminder. A
+     * re-render that returns `null` (for example a timer that was dismissed before it expired)
+     * posts nothing.
      */
     override fun buildPushTemplateNotification(
         messageData: Map<String, String>,

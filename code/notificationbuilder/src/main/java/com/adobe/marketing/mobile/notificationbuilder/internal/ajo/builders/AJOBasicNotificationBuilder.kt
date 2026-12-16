@@ -24,6 +24,7 @@ import com.adobe.marketing.mobile.notificationbuilder.PushTemplateConstants.LOG_
 import com.adobe.marketing.mobile.notificationbuilder.R
 import com.adobe.marketing.mobile.notificationbuilder.internal.ajo.NotificationChannelUtils
 import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.addAJOActionButtons
+import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.addAJORemindLaterAction
 import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.setAJONotificationClickAction
 import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.setAJONotificationDeleteAction
 import com.adobe.marketing.mobile.notificationbuilder.internal.extensions.setScaledRemoteViewImage
@@ -143,6 +144,14 @@ internal object AJOBasicNotificationBuilder {
         builder.addAJOActionButtons(
             trackingProvider,
             pushTemplate.actionButtonsList
+        )
+
+        // optional "remind me later" button, after the payload's own buttons
+        builder.addAJORemindLaterAction(
+            trackingProvider,
+            pushTemplate.remindLaterText,
+            pushTemplate.remindLaterTimeSeconds,
+            pushTemplate.remindLaterDurationSeconds
         )
 
         return builder

@@ -73,6 +73,13 @@ object PushTemplateConstants {
         // dimens (190dp / 256dp) drive the height.
         internal const val AJO_MAX_IMAGE_WIDTH_PX = 720
         internal const val AJO_MAX_IMAGE_HEIGHT_PX = 720
+
+        // AJO input box defaults, used when the payload sets no label or feedback text.
+        internal const val AJO_INPUT_LABEL = "Reply"
+        internal const val AJO_INPUT_FEEDBACK = "Thanks for your response!"
+
+        // AJO carousel: the minimum number of images that must load for the carousel to be shown.
+        internal const val AJO_CAROUSEL_MIN_IMAGES = 2
         internal const val AUTO_CAROUSEL_MODE = "auto"
         internal const val DEFAULT_MANUAL_CAROUSEL_MODE = "default"
         internal const val FILMSTRIP_CAROUSEL_MODE = "filmstrip"
@@ -222,6 +229,33 @@ object PushTemplateConstants {
         const val DISMISS = "dismiss"
         const val INPUT_SUBMIT = "input_submit"
         const val RERENDER = "rerender"
+        const val REMIND_LATER = "remind_later"
+    }
+
+    // Template-state keys sent with a remind_later interaction. The host schedules the reminder from
+    // these, so they are part of the plugin contract; PluginContractTest pins them.
+    internal object RemindLaterKeys {
+        // absolute reminder time, in epoch seconds
+        const val REMIND_AT = "adb_remind_at"
+
+        // reminder delay from the tap, in seconds; used when REMIND_AT is absent
+        const val REMIND_AFTER = "adb_remind_after"
+    }
+
+    // Template-state keys this add-on round-trips through the host on a re-render. The host treats
+    // them as opaque and merges them back into the message data, so they are not part of the contract.
+    internal object AJOTemplateStateKeys {
+        // manual carousel: index of the image to show
+        internal const val CAROUSEL_INDEX = "adb_tpl_carousel_index"
+
+        // timer: "true" once the countdown has ended (set on the expiry re-render)
+        internal const val TIMER_EXPIRED = "adb_tpl_timer_expired"
+
+        // timer: resolved end time in epoch seconds, so a duration-based timer keeps its end time
+        internal const val TIMER_END = "adb_tpl_timer_end"
+
+        // input box: RemoteInput result key holding the text the user entered
+        internal const val INPUT_TEXT = "adb_tpl_input_text"
     }
 
     // Reserved message-data keys added by the host.
@@ -244,9 +278,46 @@ object PushTemplateConstants {
         // BigText template: large side icon url.
         internal const val LARGE_ICON = "adb_large_icon"
 
+        // Carousel template: "auto" (flips by itself) or "manual" (arrow buttons). Defaults to auto.
+        internal const val CAROUSEL_MODE = "adb_carousel_mode"
+
+        // Carousel template: JSON array of items, each {"img", "txt", "uri"} (see [CarouselItemKeys]).
+        internal const val CAROUSEL_ITEMS = "adb_carousel_items"
+
+        // Timer template: countdown end time in epoch seconds. Takes precedence over the duration.
+        internal const val TIMER_END = "adb_timer_end"
+
+        // Timer template: countdown length in seconds from when the notification is first shown.
+        internal const val TIMER_DURATION = "adb_timer_duration"
+
+        // Timer template: hex color of the countdown text, for example "#FF0000".
+        internal const val TIMER_COLOR = "adb_timer_color"
+
+        // Timer template: content shown once the countdown ends. Each falls back to the live content.
+        internal const val EXPIRED_TITLE = "adb_expired_title"
+        internal const val EXPIRED_BODY = "adb_expired_body"
+        internal const val EXPIRED_IMAGE = "adb_expired_image"
+
+        // Input box template: label of the reply action, placeholder hint and the text shown after
+        // the user submits.
+        internal const val INPUT_LABEL = "adb_input_label"
+        internal const val INPUT_PLACEHOLDER = "adb_input_placeholder"
+        internal const val INPUT_FEEDBACK = "adb_input_feedback"
+
+        // Basic template: optional "remind me later" button. The reminder time is either an absolute
+        // epoch-seconds time or a delay in seconds from the tap; the absolute time wins.
+        internal const val REMIND_LATER_TEXT = "adb_remind_later_text"
+        internal const val REMIND_LATER_TIME = "adb_remind_later_time"
+        internal const val REMIND_LATER_DURATION = "adb_remind_later_duration"
+
         internal object ScaleType {
             internal const val CENTER_CROP = "center_crop"
             internal const val FIT_CENTER = "fit_center"
+        }
+
+        internal object CarouselMode {
+            internal const val AUTO = "auto"
+            internal const val MANUAL = "manual"
         }
     }
 }
